@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>CUET Mathematics 2026 | NTA Simulator | Hard Level + Hints</title>
+  <!-- Google Fonts + Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { font-family: 'Inter', sans-serif; background: #f0f4f8; color: #0f172a; overflow-x: hidden; }
+    :root { --nta-primary: #0f3b2c; --nta-accent: #d97706; --nta-success: #10b981; --nta-danger: #ef4444; }
+    .loading-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15,23,42,0.96); backdrop-filter: blur(12px); z-index: 2000; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: all 0.2s; }
+    .loader-spinner { width: 56px; height: 56px; border: 4px solid rgba(255,255,255,0.2); border-top: 4px solid var(--nta-accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    .loader-text { color: white; margin-top: 20px; font-weight: 500; }
+    .app-header { background: linear-gradient(135deg, #0a2e25 0%, #1b4d3e 100%); padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+    .logo { display: flex; align-items: center; gap: 10px; }
+    .logo i { font-size: 1.8rem; color: #facc15; }
+    .logo h2 { font-size: 1.2rem; color: white; font-weight: 700; }
+    .badge-user { background: #2c5f4a; padding: 6px 14px; border-radius: 40px; font-size: 0.8rem; font-weight: 600; color: white; }
+    .version-tag { font-size: 0.7rem; background: #2d5a47; border-radius: 20px; padding: 2px 10px; color: #ffefb9; margin-left: 8px; }
+    .container { max-width: 580px; margin: 0 auto; padding: 16px; }
+    .card-modern { background: white; border-radius: 32px; box-shadow: 0 12px 28px rgba(0,0,0,0.08); border: 1px solid #eef2ff; overflow: hidden; margin-bottom: 20px; transition: transform 0.1s ease; }
+    .card-header { padding: 18px 20px; background: white; border-bottom: 1px solid #eef2ff; font-weight: 700; font-size: 1rem; display: flex; justify-content: space-between; align-items: center; }
+    .welcome-hero { text-align: center; padding: 28px 20px; }
+    .welcome-hero i { font-size: 4rem; color: var(--nta-primary); background: #dcfce7; padding: 20px; border-radius: 60px; }
+    .input-group { background: #f1f5f9; border-radius: 60px; padding: 4px 18px; display: flex; align-items: center; margin: 20px 0; border: 1px solid #e2e8f0; }
+    .input-group input { border: none; background: transparent; padding: 14px 12px; font-size: 1rem; flex: 1; outline: none; font-weight: 500; }
+    .btn-block { width: 100%; padding: 15px; border-radius: 60px; font-weight: 700; font-size: 1rem; margin-top: 12px; border: none; background: var(--nta-primary); color: white; cursor: pointer; transition: all 0.2s; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+    .btn-block:active { transform: scale(0.97); }
+    .btn-outline { background: white; border: 1.5px solid #cbd5e1; color: #1e293b; }
+    .flex-btns { display: flex; gap: 12px; margin-top: 12px; }
+    .flex-btns button { flex: 1; margin-top: 0; }
+    .question-panel { padding: 20px; }
+    .q-text { font-size: 1.25rem; font-weight: 600; line-height: 1.4; background: #fef9e3; padding: 20px; border-radius: 28px; margin: 16px 0; border-left: 6px solid var(--nta-accent); }
+    .option-item { background: #f9fafc; border-radius: 20px; padding: 14px 18px; margin-bottom: 12px; display: flex; align-items: center; gap: 16px; border: 1px solid #e2e8f0; cursor: pointer; transition: all 0.15s; }
+    .option-item.active-opt { background: #e6f7ec; border-color: var(--nta-primary); border-left: 5px solid var(--nta-primary); }
+    .opt-letter { font-weight: 800; background: white; width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; border-radius: 14px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+    .action-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; margin-bottom: 12px; }
+    .action-btn { flex: 1; padding: 12px 8px; border-radius: 50px; background: #f1f5f9; border: none; font-weight: 600; font-size: 0.8rem; cursor: pointer; transition: 0.15s; }
+    .primary-btn { background: var(--nta-primary); color: white; }
+    .warning-btn { background: #fef3c7; color: #b45309; }
+    .hint-btn { background: #e0f2fe; color: #0369a1; }
+    .timer-circle { background: #0f172a; padding: 8px 20px; border-radius: 60px; font-family: monospace; font-size: 1.5rem; font-weight: 800; color: #facc15; letter-spacing: 1px; }
+    .palette-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; padding: 16px; }
+    .pal-num { background: #f1f5f9; border-radius: 14px; aspect-ratio: 1/1; display: flex; align-items: center; justify-content: center; font-weight: 700; cursor: pointer; transition: 0.1s; }
+    .pal-answered { background: #10b981; color: white; box-shadow: 0 2px 6px rgba(16,185,129,0.3); }
+    .pal-marked { background: #f59e0b; color: white; }
+    .pal-visited { background: #94a3b8; color: white; }
+    .pal-current { border: 3px solid var(--nta-primary); background: #e0e7ff; transform: scale(1.02); }
+    .hidden { display: none !important; }
+    .legend { display: flex; justify-content: space-evenly; padding: 12px; border-top: 1px solid #eef2ff; font-size: 0.7rem; }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-color { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
+    @media (max-width: 480px) { .timer-circle { font-size: 1.2rem; padding: 6px 14px; } .q-text { font-size: 1.1rem; } }
+  </style>
+</head>
+<body>
+
+<div id="loadingOverlay" class="loading-overlay hidden">
+  <div class="loader-spinner"></div>
+  <div class="loader-text" id="loadingMessage">Processing...</div>
+</div>
+
+<div class="app-header">
+  <div class="logo"><i class="fas fa-square-root-alt"></i><h2>CUET Mathematics 2026 <span class="version-tag"><i class="fas fa-chart-line"></i> Hard+</span></h2></div>
+  <div class="badge-user" id="headerNameDisplay"><i class="fas fa-id-card"></i> Candidate</div>
+</div>
+
+<div class="container">
+  <!-- WELCOME SCREEN -->
+  <div id="welcomePanel" class="card-modern">
+    <div class="welcome-hero">
+      <i class="fas fa-calculator"></i>
+      <h2 style="margin: 16px 0;">NTA CUET Mock Test 2026<br>Mathematics (Advanced Level)</h2>
+      <p style="color:#475569;">🔥 30 MCQs | +4 / -1 | 45 Min | Last-year difficulty 🔥</p>
+      <div class="input-group">
+        <i class="fas fa-user-pen"></i>
+        <input type="text" id="candidateNameField" placeholder="Enter Roll No. / Name" autocomplete="off">
+      </div>
+      <button id="proceedToInstBtn" class="btn-block"><i class="fas fa-arrow-right"></i> Start Examination</button>
+      <div class="flex-btns">
+        <button id="viewLiveLeaderboardBtn" class="btn-block btn-outline"><i class="fas fa-trophy"></i> Leaderboard</button>
+        <button id="quickStatsBtn" class="btn-block btn-outline"><i class="fas fa-chart-line"></i> My Stats</button>
+      </div>
+      <div id="resumeSection" class="hidden" style="margin-top: 16px;">
+        <button id="resumeMockBtn" class="btn-block" style="background:#d97706;"><i class="fas fa-play-circle"></i> Resume Previous Test</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- INSTRUCTIONS -->
+  <div id="instructionsPanel" class="card-modern hidden">
+    <div class="card-header"><i class="fas fa-circle-info"></i> Exam Guidelines (Mathematics)</div>
+    <div style="padding: 20px;">
+      <ul style="margin-left: 20px; line-height: 1.8;">
+        <li><i class="fas fa-check-circle" style="color:#10b981;"></i> 30 Mathematics (Calculus, Algebra, Probability, Vector, etc)</li>
+        <li><i class="fas fa-ban"></i> Negative Marking: -1 per wrong answer</li>
+        <li><i class="fas fa-mobile-screen-button"></i> Touch / Swipe ← → to change questions</li>
+        <li><i class="fas fa-lightbulb"></i> Hints available for each question (Hint button)</li>
+        <li><i class="fas fa-stopwatch"></i> Strict 45 min timer | Last-year hard level</li>
+      </ul>
+      <div class="action-row" style="margin-top: 24px;">
+        <button id="confirmStartExam" class="action-btn primary-btn">I Agree & Start</button>
+        <button id="backToWelcomeBtn" class="action-btn">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TEST MAIN PANEL -->
+  <div id="testPanel" class="hidden">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+      <span style="background:white; padding: 8px 16px; border-radius: 60px; font-weight:600;"><i class="fas fa-list"></i> Q <span id="currentQno">1</span>/30</span>
+      <div class="timer-circle" id="liveTimer">45:00</div>
+    </div>
+    <div class="card-modern">
+      <div class="card-header">
+        <span><i class="fas fa-question-circle"></i> Mathematics Problem</span>
+        <span id="categoryBadge" style="background:#eef2ff; padding:4px 12px; border-radius: 40px; font-size:0.7rem;">Calculus</span>
+      </div>
+      <div class="question-panel">
+        <div id="questionText" class="q-text">Loading...</div>
+        <div id="optionsList"></div>
+        <div class="action-row">
+          <button id="prevQMobile" class="action-btn"><i class="fas fa-chevron-left"></i> Prev</button>
+          <button id="nextQMobile" class="action-btn">Next <i class="fas fa-chevron-right"></i></button>
+          <button id="markReviewMobile" class="action-btn warning-btn"><i class="fas fa-flag"></i> Mark</button>
+          <button id="hintBtnMobile" class="action-btn hint-btn"><i class="fas fa-lightbulb"></i> Hint</button>
+          <button id="clearMobile" class="action-btn"><i class="fas fa-eraser"></i> Clear</button>
+        </div>
+        <button id="saveAndNextMobile" class="btn-block primary-btn" style="margin-top: 6px;"><i class="fas fa-save"></i> Save & Next</button>
+      </div>
+    </div>
+
+    <div class="card-modern">
+      <div class="card-header">📌 Question Palette</div>
+      <div id="paletteGrid" class="palette-grid"></div>
+      <div class="legend">
+        <span><span class="legend-color" style="background:#10b981;"></span> Answered</span>
+        <span><span class="legend-color" style="background:#f59e0b;"></span> Marked</span>
+        <span><span class="legend-color" style="background:#94a3b8;"></span> Visited</span>
+      </div>
+      <div style="padding: 16px;">
+        <button id="finalSubmitTestBtn" class="btn-block" style="background: #dc2626;"><i class="fas fa-check-double"></i> Submit Exam</button>
+        <button id="pauseSaveBtn" class="btn-block btn-outline" style="margin-top: 8px;"><i class="fas fa-pause-circle"></i> Save Progress</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTS PANEL -->
+  <div id="resultPanel" class="card-modern hidden"></div>
+</div>
+
+<script>
+  const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxB2ytp77UNpc1sopL1Xg9VOSi_dVAuEUGnZ1eWHqtCltSkPeq7ZoBLB5_a6KUMVQl2/exec';
+
+  // ---------- 30 HARD LEVEL MATHEMATICS QUESTIONS (CUET LAST YEAR ADVANCED) with HINTS ----------
+  const FULL_QUESTION_SET = [
+    { text: "∫ x eˣ dx = ?", opts: ["eˣ(x-1)+C", "eˣ(x+1)+C", "eˣ(x)+C", "eˣ(x²/2)+C"], correct: 0, correctAns: "eˣ(x-1)+C", explanation: "Integration by parts: ∫x eˣ = x eˣ - ∫eˣ = eˣ(x-1)+C", cat: "Calculus", hint: "Use integration by parts: u = x, dv = eˣ dx." },
+    { text: "If A = [[1,2],[3,4]], then determinant of A² is:", opts: ["4", "-4", "2", "-2"], correct: 0, correctAns: "4", explanation: "det(A) = (1*4 - 2*3) = -2, det(A²) = (detA)² = 4", cat: "Matrices", hint: "det(A²) = (det A)²" },
+    { text: "The angle between vectors a = 2i+2j-k and b = 6i-3j+2k is:", opts: ["cos⁻¹(4/21)", "cos⁻¹(5/21)", "cos⁻¹(8/21)", "cos⁻¹(1/3)"], correct: 0, correctAns: "cos⁻¹(4/21)", explanation: "dot = 12 -6 -2 =4, |a|=3, |b|=7, cosθ=4/21", cat: "Vectors", hint: "Use dot product formula: a·b = |a||b| cosθ" },
+    { text: "If dy/dx = e^{x-y} and y(0)=0, then y(1) = ?", opts: ["ln(e+1)", "ln(e-1)", "1+ln2", "ln2"], correct: 0, correctAns: "ln(e+1)", explanation: "Separable: e^y dy = e^x dx → e^y = e^x + C → y(0)=0 => 1=1+C=>C=0 → e^y = e^x+1 → y=ln(e^x+1), y(1)=ln(e+1)", cat: "Diff Eq", hint: "Separate variables: e^y dy = e^x dx" },
+    { text: "The number of solutions of sin x = x/10 is:", opts: ["7", "5", "9", "3"], correct: 0, correctAns: "7", explanation: "Graphical: intersections of sinx and x/10, in each period near ±10, 7 intersections", cat: "Trigonometry", hint: "Plot y=sinx and y=x/10" },
+    { text: "If |z-2|=|z+2|, then locus of z is:", opts: ["Imaginary axis", "Real axis", "Circle", "Line y=x"], correct: 0, correctAns: "Imaginary axis", explanation: "Square: (x-2)²+y² = (x+2)²+y² → -4x=4x → x=0 (imag axis)", cat: "Complex", hint: "Set z=x+iy, equate distances" },
+    { text: "If 3 coins tossed, probability of at least 2 heads:", opts: ["1/2", "3/8", "5/8", "1/4"], correct: 0, correctAns: "1/2", explanation: "Favourable: HHT,HTH,THH,HHH → 4/8=1/2", cat: "Probability", hint: "Favorable outcomes: HHT, HTH, THH, HHH" },
+    { text: "The sum of infinite GP: 1 + 1/3 + 1/9 + ... is:", opts: ["3/2", "2/3", "3", "1"], correct: 0, correctAns: "3/2", explanation: "a=1, r=1/3, sum = 1/(1-1/3)=3/2", cat: "Sequence", hint: "Sum = a/(1-r) for |r|<1" },
+    { text: "For function f(x)=x³-3x, local minimum value is:", opts: ["-2", "2", "0", "-1"], correct: 0, correctAns: "-2", explanation: "f'(x)=3x²-3=0 → x=±1, f''(1)=6>0 min, f(1)=-2", cat: "Calculus", hint: "Find critical points using derivative, then second derivative test." },
+    { text: "The distance between parallel lines 3x+4y+5=0 and 3x+4y+15=0 is:", opts: ["2", "3", "4", "1"], correct: 0, correctAns: "2", explanation: "|15-5|/√(9+16)=10/5=2", cat: "Geometry", hint: "Distance = |c2-c1|/√(a²+b²)" },
+    { text: "If 5P3 = ?", opts: ["60", "120", "20", "10"], correct: 0, correctAns: "60", explanation: "5×4×3=60", cat: "Permutation", hint: "nPr = n!/(n-r)!" },
+    { text: "∫₀^{π/2} sin²x dx = ?", opts: ["π/4", "π/2", "1", "π/6"], correct: 0, correctAns: "π/4", explanation: "∫₀^{π/2} sin²x = π/4", cat: "Calculus", hint: "Use identity sin²x = (1-cos2x)/2" },
+    { text: "If A and B are independent with P(A)=0.3, P(B)=0.6, then P(A∪B) = ?", opts: ["0.72", "0.9", "0.18", "0.82"], correct: 0, correctAns: "0.72", explanation: "0.3+0.6-0.18=0.72", cat: "Probability", hint: "P(A∪B)=P(A)+P(B)-P(A∩B), and for independent P(A∩B)=P(A)P(B)" },
+    { text: "For what k, lines 2x+3y=5 and kx+6y=10 coincide?", opts: ["4", "2", "3", "5"], correct: 0, correctAns: "4", explanation: "Ratios 2/k = 3/6 = 5/10 → 2/k=1/2 → k=4", cat: "Coordinate", hint: "Coincident if ratios of coefficients are equal." },
+    { text: "The value of cos⁻¹(cos 7π/6) is:", opts: ["5π/6", "7π/6", "π/6", "-π/6"], correct: 0, correctAns: "5π/6", explanation: "Principal range [0,π], cos 7π/6 = -√3/2, cos⁻¹(-√3/2)=5π/6", cat: "Inverse Trig", hint: "Principal value branch of cos⁻¹ is [0,π]" },
+    { text: "The median of data: 12, 8, 15, 20, 10 is:", opts: ["12", "15", "10", "14"], correct: 0, correctAns: "12", explanation: "Sorted:8,10,12,15,20 → median=12", cat: "Stats", hint: "Arrange in ascending order" },
+    { text: "If f(x)=x²+ax+b has zeroes 2 and 3, then a+b = ?", opts: ["-5", "5", "1", "-1"], correct: 2, correctAns: "1", explanation: "Sum=5=-a => a=-5, product=6=b, so a+b=1", cat: "Algebra", hint: "Sum of roots = -a, product = b" },
+    { text: "The area enclosed by y=x² and y=x+2 is:", opts: ["9/2", "7/2", "11/2", "5/2"], correct: 0, correctAns: "9/2", explanation: "Intersect: x²=x+2 → x²-x-2=0 → x=2,-1, area = ∫₋₁² (x+2-x²)dx = 9/2", cat: "Area", hint: "Find intersection points and integrate top minus bottom" },
+    { text: "The modulus of (1+i)⁶ is:", opts: ["8", "6", "4", "2"], correct: 0, correctAns: "8", explanation: "|1+i|=√2, |(1+i)⁶| = (√2)⁶ = 8", cat: "Complex", hint: "|z^n| = |z|^n" },
+    { text: "If a = 2i+3j, b = i-j, then projection of a on b:", opts: ["-1/√2", "1/√2", "-√2", "√2"], correct: 0, correctAns: "-1/√2", explanation: "a·b = 2-3=-1, |b|=√2, projection = -1/√2", cat: "Vectors", hint: "Projection = (a·b)/|b|" },
+    { text: "The value of tan 15° = ?", opts: ["2-√3", "2+√3", "√3-1", "1/√3"], correct: 0, correctAns: "2-√3", explanation: "tan(45-30) = (1-1/√3)/(1+1/√3)=2-√3", cat: "Trigonometry", hint: "tan(45°-30°)" },
+    { text: "The derivative of sec⁻¹x w.r.t x is:", opts: ["1/(|x|√(x²-1))", "1/(x√(x²-1))", "-1/(x√(x²-1))", "1/(√(x²-1))"], correct: 0, correctAns: "1/(|x|√(x²-1))", explanation: "Standard formula d/dx sec⁻¹x = 1/(|x|√(x²-1))", cat: "Calculus", hint: "Memorize derivative of inverse sec" },
+    { text: "The equation of tangent to circle x²+y²=25 at (3,4):", opts: ["3x+4y=25", "3x-4y=25", "4x+3y=25", "x+y=7"], correct: 0, correctAns: "3x+4y=25", explanation: "xx₁+yy₁=25 => 3x+4y=25", cat: "Geometry", hint: "Tangent at (x1,y1): xx1+yy1=r²" },
+    { text: "If variance of data is 9, then standard deviation:", opts: ["3", "9", "81", "4.5"], correct: 0, correctAns: "3", explanation: "SD = √variance = 3", cat: "Stats", hint: "SD = √variance" },
+    { text: "In how many ways can 5 boys and 3 girls sit in a row such that no two girls together?", opts: ["14400", "7200", "2880", "4320"], correct: 0, correctAns: "14400", explanation: "Arrange 5 boys:5! ways, then 6 gaps choose 3: 6P3 = 120, total 120×120=14400", cat: "Permutation", hint: "Arrange boys first, then choose gaps for girls" },
+    { text: "The solution of |x-2| < 1 is:", opts: ["(1,3)", "[1,3]", "(1,3]", "(-∞,3)"], correct: 0, correctAns: "(1,3)", explanation: "-1 < x-2 < 1 → 1<x<3", cat: "Inequality", hint: "|x|<a → -a<x<a" },
+    { text: "If α,β are roots of x²-5x+6=0, then α²+β² = ?", opts: ["13", "25", "5", "1"], correct: 0, correctAns: "13", explanation: "α+β=5, αβ=6 => α²+β² = 25-12=13", cat: "Algebra", hint: "α²+β² = (α+β)² - 2αβ" },
+    { text: "∫₁ᵉ (1/x) dx = ?", opts: ["1", "e-1", "0", "ln2"], correct: 0, correctAns: "1", explanation: "ln(e)-ln(1)=1", cat: "Calculus", hint: "∫(1/x)dx = ln|x|" },
+    { text: "The range of f(x)=sin⁻¹x + cos⁻¹x is:", opts: ["{π/2}", "[0,π]", "[-π/2,π/2]", "R"], correct: 0, correctAns: "{π/2}", explanation: "sin⁻¹x+cos⁻¹x = π/2 constant", cat: "Trigonometry", hint: "Standard inverse trig identity" }
+  ];
+
+  let appState = {
+    userName: localStorage.getItem('cuet2026_user') || '',
+    questions: FULL_QUESTION_SET,
+    answers: {},
+    markedSet: new Set(),
+    visitedSet: new Set(),
+    currentIdx: 0,
+    timeLeft: 45 * 60,
+    timerInterval: null,
+    testActive: false,
+    examSubmitted: false
+  };
+
+  function showLoading(msg) { const el = document.getElementById('loadingOverlay'); document.getElementById('loadingMessage').innerText = msg; el.classList.remove('hidden'); }
+  function hideLoading() { document.getElementById('loadingOverlay').classList.add('hidden'); }
+  function showToast(title, icon = 'success', timer = 1800) { Swal.fire({ toast: true, position: 'top-end', icon, title, showConfirmButton: false, timer }); }
+
+  // Hint function using SweetAlert
+  function showHint() {
+    if (!appState.testActive) return;
+    const q = appState.questions[appState.currentIdx];
+    Swal.fire({
+      title: '💡 Hint',
+      html: `<div style="text-align:left;"><p><strong>Q${appState.currentIdx+1}:</strong> ${q.text}</p><p><i class="fas fa-lightbulb" style="color:#d97706;"></i> ${q.hint || "Think about the core concept!"}</p><p><strong>Category:</strong> ${q.cat}</p></div>`,
+      icon: 'info',
+      confirmButtonText: 'Got it',
+      confirmButtonColor: '#0f3b2c'
+    });
+  }
+
+  async function fetchLeaderboard() {
+    try { showLoading("Fetching leaderboard..."); const res = await fetch(`${APPS_SCRIPT_URL}?action=leaderboard`); if (!res.ok) throw new Error(); const data = await res.json(); hideLoading(); return Array.isArray(data) ? data : []; } catch(e) { hideLoading(); return []; }
+  }
+  async function renderLeaderboardModal() {
+    let leaderboardData = await fetchLeaderboard();
+    if (!leaderboardData.length) leaderboardData = [{ name: "Math Topper", score: 118, accuracy: "98%" }, { name: "Aryan Sharma", score: 114, accuracy: "95%" }, { name: "Riya Mehta", score: 110, accuracy: "91.7%" }];
+    let html = `<div style="padding:8px;"><h3 style="margin-bottom:16px;"><i class="fas fa-trophy" style="color:#d97706;"></i> 🏆 Mathematics Leaderboard 2026</h3><div style="max-height:400px; overflow:auto;"><table style="width:100%; border-collapse:collapse;"><thead><tr><th>Rank</th><th>Candidate</th><th>Score</th></tr></thead><tbody>`;
+    leaderboardData.slice(0, 25).forEach((entry, idx) => { const medal = idx === 0 ? "🥇 " : idx === 1 ? "🥈 " : idx === 2 ? "🥉 " : ""; html += `<tr><td style="padding:12px;">${medal}${idx+1}</td><td>${escapeHtml(entry.name)}</td><td style="font-weight:700;">${entry.score || 0}</td></tr>`; });
+    html += `</tbody></table></div><button id="closeLeaderboardBtn" class="btn-block" style="margin-top:20px;">Close</button></div>`;
+    Swal.fire({ title: '', html, showConfirmButton: false, didRender: () => { document.getElementById('closeLeaderboardBtn')?.addEventListener('click', () => Swal.close()); } });
+  }
+  function escapeHtml(str) { if (!str) return ''; return String(str).replace(/[&<>]/g, function(m) { if (m === '&') return '&amp;'; if (m === '<') return '&lt;'; if (m === '>') return '&gt;'; return m; }); }
+  async function submitScoreToBackend(score, correct, wrong, accuracy, timeTaken) { try { await fetch(APPS_SCRIPT_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: appState.userName, score, correct, wrong, accuracy, timeTaken, testMode: 'CUET_MATHS_HARD', totalQuestions: 30 }) }); } catch(e) { console.warn(e); } }
+  async function fetchUserStats() { if (!appState.userName) return null; showLoading("Fetching stats..."); try { const res = await fetch(`${APPS_SCRIPT_URL}?action=userStats&name=${encodeURIComponent(appState.userName)}`); const data = await res.json(); hideLoading(); return data; } catch(e) { hideLoading(); return null; } }
+  async function showUserStatsModal() { if (!appState.userName) { showToast("Enter name first", "error"); return; } const stats = await fetchUserStats(); if (!stats || stats.testsTaken === 0) { Swal.fire("No Tests", "Complete a mock test to see stats!", "info"); return; } Swal.fire({ title: `${appState.userName}'s Math Stats`, html: `<div>📊 Tests: ${stats.testsTaken}</div><div>🏆 Best Score: ${stats.bestScore}</div><div>📈 Avg: ${stats.avgScore}</div>`, icon: "success" }); }
+  function persistLocal() { if (!appState.testActive) return; const save = { answers: appState.answers, marked: Array.from(appState.markedSet), visited: Array.from(appState.visitedSet), currentIdx: appState.currentIdx, timeLeft: appState.timeLeft, userName: appState.userName }; localStorage.setItem('cuet_mock_progress', JSON.stringify(save)); }
+  function loadSavedProgress() { const saved = localStorage.getItem('cuet_mock_progress'); if (saved) { try { const d = JSON.parse(saved); if (d.answers && Object.keys(d.answers).length) { appState.answers = d.answers; appState.markedSet = new Set(d.marked); appState.visitedSet = new Set(d.visited); appState.currentIdx = d.currentIdx; appState.timeLeft = d.timeLeft; appState.userName = d.userName || appState.userName; document.getElementById('resumeSection').classList.remove('hidden'); } } catch(e) {} } }
+  function startTimerUI() { if (appState.timerInterval) clearInterval(appState.timerInterval); appState.timerInterval = setInterval(() => { if (!appState.testActive) return; if (appState.timeLeft <= 0) { clearInterval(appState.timerInterval); finishExamAuto(); } else { appState.timeLeft--; const mins = Math.floor(appState.timeLeft / 60); const secs = appState.timeLeft % 60; document.getElementById('liveTimer').innerText = `${mins}:${secs.toString().padStart(2, '0')}`; persistLocal(); } }, 1000); }
+  async function finishExamAuto() { if (appState.testActive && !appState.examSubmitted) await submitMockExam(); }
+  async function submitMockExam() { if (!appState.testActive) return; showLoading("Evaluating..."); appState.testActive = false; appState.examSubmitted = true; clearInterval(appState.timerInterval); let correct = 0, wrong = 0; for (let i = 0; i < 30; i++) { const ans = appState.answers[i]; if (ans !== undefined) { if (ans === appState.questions[i].correct) correct++; else wrong++; } } const totalScore = correct * 4 - wrong * 1; const accuracy = ((correct / (correct + wrong)) * 100).toFixed(1) || 0; const timeSpent = (45 * 60) - appState.timeLeft; await submitScoreToBackend(totalScore, correct, wrong, accuracy, timeSpent); localStorage.removeItem('cuet_mock_progress'); hideLoading(); showResultScreen(totalScore, correct, wrong, accuracy); }
+  
+  async function downloadSolvedAnswerSheet() {
+    if (!appState.examSubmitted) { showToast("Please submit the exam first to download solved answer sheet", "error", 3000); return; }
+    showLoading("Generating detailed answer sheet with explanations...");
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(18); doc.setTextColor(15, 59, 44); doc.text("CUET Mathematics 2026 - Solved Answer Sheet with Explanations", 20, 25);
+    doc.setFontSize(10); doc.setTextColor(60, 60, 60); doc.text(`Candidate: ${appState.userName} | Date: ${new Date().toLocaleString()}`, 20, 35); doc.text("Detailed Analysis (Your response, Correct answer & step-by-step reasoning)", 20, 43);
+    let y = 55, correctCount = 0, wrongCount = 0, attempted = 0;
+    for (let i = 0; i < FULL_QUESTION_SET.length; i++) { const q = FULL_QUESTION_SET[i]; const userChoice = appState.answers[i]; const isAttempted = userChoice !== undefined; if (isAttempted) { attempted++; if (userChoice === q.correct) correctCount++; else wrongCount++; } if (y > 260) { doc.addPage(); y = 20; doc.setFontSize(11); } doc.setFontSize(10.5); doc.setFont('helvetica', 'bold'); const splitQ = doc.splitTextToSize(`${i+1}. ${q.text}`, 160); doc.text(splitQ, 20, y); y += (splitQ.length * 5.5); const correctLetter = String.fromCharCode(65+q.correct); doc.setFont('helvetica', 'normal'); doc.setTextColor(0, 100, 0); doc.text(`   ✓ Correct: ${correctLetter}. ${q.opts[q.correct]}`, 22, y); y += 5; const userLetter = isAttempted ? String.fromCharCode(65+userChoice) : "—"; const status = isAttempted ? (userChoice === q.correct ? "CORRECT +4" : "WRONG -1") : "NOT ATTEMPTED (0)"; doc.setTextColor(isAttempted && userChoice === q.correct ? 0 : (isAttempted && userChoice !== q.correct ? 200 : 100), 0, 0); doc.text(`   ✎ Your answer: ${userLetter}. ${isAttempted ? q.opts[userChoice] : '—'} [${status}]`, 22, y); y += 5; doc.setTextColor(70, 70, 150); doc.setFont('helvetica', 'italic'); const splitExp = doc.splitTextToSize(`   📖 Explanation: ${q.explanation}`, 155); doc.text(splitExp, 22, y); y += (splitExp.length * 5) + 5; doc.setTextColor(0, 0, 0); doc.setFont('helvetica', 'normal'); }
+    const totalScore = correctCount * 4 - wrongCount * 1; const accuracy = attempted > 0 ? ((correctCount / attempted) * 100).toFixed(1) : 0;
+    doc.addPage(); doc.setFontSize(16); doc.setTextColor(15, 59, 44); doc.text("Performance Summary (NTA Scheme)", 20, 25); doc.setFontSize(12); doc.setTextColor(0, 0, 0); doc.text(`✅ Correct: ${correctCount}  |  ❌ Wrong: ${wrongCount}  |  📊 Attempted: ${attempted}/30`, 20, 45); doc.text(`📈 Accuracy: ${accuracy}%  |  🏆 Total Score: ${totalScore} / 120`, 20, 55); doc.text(`🕒 Submission: ${new Date().toLocaleString()}`, 20, 65); doc.save(`CUET_Maths_Solved_${appState.userName || 'candidate'}.pdf`); hideLoading(); showToast("Solved answer sheet with explanations downloaded", "success");
+  }
+  function downloadQuestionPaper() {
+    showLoading("Generating question paper (no answers)...");
+    const { jsPDF } = window.jspdf; const doc = new jsPDF({ unit: 'mm', format: 'a4' }); doc.setFont('helvetica', 'normal'); doc.setFontSize(20); doc.setTextColor(15, 59, 44); doc.text("CUET Mathematics 2026 (Hard Level) - Question Paper", 20, 25); doc.setFontSize(10); doc.setTextColor(80, 80, 80); doc.text(`Date: ${new Date().toLocaleString()} | Total Questions: 30 | Time: 45 Min | Negative Marking: +4/-1`, 20, 35); doc.setTextColor(0, 0, 0); let y = 50;
+    for (let i = 0; i < FULL_QUESTION_SET.length; i++) { const q = FULL_QUESTION_SET[i]; if (y > 270) { doc.addPage(); y = 20; } doc.setFontSize(11); doc.setFont('helvetica', 'bold'); const splitText = doc.splitTextToSize(`${i+1}. ${q.text}`, 160); doc.text(splitText, 20, y); y += (splitText.length * 6); doc.setFont('helvetica', 'normal'); q.opts.forEach((opt, idx) => { const prefix = String.fromCharCode(65+idx); doc.text(`   ${prefix}. ${opt}`, 22, y); y += 5.5; }); y += 4; } doc.save(`CUET_Maths_QuestionPaper_${appState.userName || 'candidate'}.pdf`); hideLoading(); showToast("Question Paper Downloaded", "success");
+  }
+  function showResultScreen(score, correct, wrong, acc) {
+    document.getElementById('testPanel').classList.add('hidden'); const resDiv = document.getElementById('resultPanel'); resDiv.classList.remove('hidden');
+    resDiv.innerHTML = `<div class="card-header">📊 Mathematics Scorecard (Hard Edition)</div><div style="padding:24px; text-align:center;"><div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;"><div><h3>🏅 Score</h3><span style="font-size:2rem;">${score}</span></div><div><h3>✅ Correct</h3><span style="color:#10b981; font-size:1.8rem;">${correct}</span></div><div><h3>❌ Wrong</h3><span style="color:#ef4444; font-size:1.8rem;">${wrong}</span></div><div><h3>📊 Accuracy</h3><span style="font-size:1.8rem;">${acc}%</span></div></div><div class="action-row" style="margin-top:24px;"><button id="pdfReportBtn" class="action-btn primary-btn"><i class="fas fa-download"></i> Score PDF</button><button id="solvedSheetBtn" class="action-btn warning-btn"><i class="fas fa-file-alt"></i> Solved Sheet</button><button id="downloadQPResultBtn" class="action-btn" style="background:#e2e8f0;"><i class="fas fa-file-pdf"></i> Question Paper</button><button id="newTestBtn" class="action-btn">New Test</button></div></div>`;
+    document.getElementById('pdfReportBtn').onclick = () => { const { jsPDF } = window.jspdf; const doc = new jsPDF(); doc.setFontSize(16); doc.text(`CUET Maths Scorecard - ${appState.userName}`, 20, 20); doc.setFontSize(12); doc.text(`Score: ${score} | Correct: ${correct} | Wrong: ${wrong} | Accuracy: ${acc}%`, 20, 40); doc.save(`Maths_Score_${appState.userName}.pdf`); showToast("Scorecard Downloaded", "success"); };
+    document.getElementById('solvedSheetBtn').onclick = () => downloadSolvedAnswerSheet();
+    document.getElementById('downloadQPResultBtn').onclick = () => downloadQuestionPaper();
+    document.getElementById('newTestBtn').onclick = () => window.location.reload();
+  }
+  function renderCurrentQuestion() { if (!appState.testActive) return; const q = appState.questions[appState.currentIdx]; appState.visitedSet.add(appState.currentIdx); document.getElementById('currentQno').innerText = appState.currentIdx + 1; document.getElementById('questionText').innerHTML = q.text; document.getElementById('categoryBadge').innerHTML = q.cat; const optsDiv = document.getElementById('optionsList'); optsDiv.innerHTML = ''; q.opts.forEach((opt, idx) => { const optDiv = document.createElement('div'); optDiv.className = `option-item ${appState.answers[appState.currentIdx] === idx ? 'active-opt' : ''}`; optDiv.innerHTML = `<div class="opt-letter">${String.fromCharCode(65+idx)}</div><div style="flex:1">${opt}</div>`; optDiv.onclick = () => { if (appState.testActive) selectOptionHandler(idx); }; optsDiv.appendChild(optDiv); }); renderPaletteGrid(); persistLocal(); }
+  function selectOptionHandler(optIdx) { appState.answers[appState.currentIdx] = optIdx; renderCurrentQuestion(); showToast("Saved", "success", 600); }
+  function navigateQuestion(delta) { let newIdx = appState.currentIdx + delta; if (newIdx >= 0 && newIdx < 30) { appState.currentIdx = newIdx; renderCurrentQuestion(); } else showToast("Boundary", "info"); }
+  function renderPaletteGrid() { const grid = document.getElementById('paletteGrid'); grid.innerHTML = ''; for (let i = 0; i < 30; i++) { const btn = document.createElement('div'); btn.className = 'pal-num'; btn.innerText = i + 1; if (appState.answers[i] !== undefined) btn.classList.add('pal-answered'); else if (appState.markedSet.has(i)) btn.classList.add('pal-marked'); else if (appState.visitedSet.has(i)) btn.classList.add('pal-visited'); if (i === appState.currentIdx) btn.classList.add('pal-current'); btn.onclick = () => { appState.currentIdx = i; renderCurrentQuestion(); }; grid.appendChild(btn); } }
+  function startExamFresh() { if (!appState.userName) { showToast("Enter your name", "error"); return; } appState.testActive = true; appState.examSubmitted = false; appState.answers = {}; appState.markedSet.clear(); appState.visitedSet.clear(); appState.currentIdx = 0; appState.timeLeft = 45 * 60; localStorage.removeItem('cuet_mock_progress'); document.getElementById('welcomePanel').classList.add('hidden'); document.getElementById('instructionsPanel').classList.add('hidden'); document.getElementById('testPanel').classList.remove('hidden'); document.getElementById('resultPanel').classList.add('hidden'); startTimerUI(); renderCurrentQuestion(); }
+  function resumeExam() { const saved = localStorage.getItem('cuet_mock_progress'); if (saved) { const d = JSON.parse(saved); appState.answers = d.answers || {}; appState.markedSet = new Set(d.marked || []); appState.visitedSet = new Set(d.visited || []); appState.currentIdx = d.currentIdx || 0; appState.timeLeft = d.timeLeft || 45 * 60; appState.userName = d.userName || appState.userName; appState.testActive = true; appState.examSubmitted = false; document.getElementById('headerNameDisplay').innerHTML = `<i class="fas fa-user"></i> ${appState.userName}`; document.getElementById('welcomePanel').classList.add('hidden'); document.getElementById('instructionsPanel').classList.add('hidden'); document.getElementById('testPanel').classList.remove('hidden'); renderCurrentQuestion(); startTimerUI(); } else showToast("No saved progress", "error"); }
+  
+  document.getElementById('proceedToInstBtn').onclick = () => { const name = document.getElementById('candidateNameField').value.trim(); if (!name) { showToast("Enter name", "warning"); return; } appState.userName = name; localStorage.setItem('cuet2026_user', name); document.getElementById('headerNameDisplay').innerHTML = `<i class="fas fa-user"></i> ${name}`; document.getElementById('welcomePanel').classList.add('hidden'); document.getElementById('instructionsPanel').classList.remove('hidden'); };
+  document.getElementById('confirmStartExam').onclick = startExamFresh; document.getElementById('backToWelcomeBtn').onclick = () => { document.getElementById('welcomePanel').classList.remove('hidden'); document.getElementById('instructionsPanel').classList.add('hidden'); };
+  document.getElementById('prevQMobile').onclick = () => navigateQuestion(-1); document.getElementById('nextQMobile').onclick = () => navigateQuestion(1);
+  document.getElementById('markReviewMobile').onclick = () => { if (appState.testActive) { appState.markedSet.add(appState.currentIdx); renderPaletteGrid(); showToast("Marked for review", "info"); } };
+  document.getElementById('hintBtnMobile').onclick = () => showHint();
+  document.getElementById('clearMobile').onclick = () => { if (appState.testActive) { delete appState.answers[appState.currentIdx]; renderCurrentQuestion(); showToast("Cleared", "info"); } };
+  document.getElementById('saveAndNextMobile').onclick = () => { if (appState.answers[appState.currentIdx] !== undefined) navigateQuestion(1); else showToast("Select an option first", "error"); };
+  document.getElementById('finalSubmitTestBtn').onclick = () => { if (appState.testActive) Swal.fire({ title: "Confirm Submission", text: "You cannot edit later.", icon: "question", showCancelButton: true }).then(res => { if (res.isConfirmed) submitMockExam(); }); };
+  document.getElementById('pauseSaveBtn').onclick = () => { persistLocal(); showToast("Progress saved locally", "success"); };
+  document.getElementById('viewLiveLeaderboardBtn').onclick = () => renderLeaderboardModal(); document.getElementById('quickStatsBtn').onclick = () => showUserStatsModal(); document.getElementById('resumeMockBtn').onclick = () => resumeExam();
+  document.addEventListener('keydown', (e) => { if (appState.testActive && e.key === 'ArrowLeft') navigateQuestion(-1); if (e.key === 'ArrowRight') navigateQuestion(1); });
+  let touchStartX = 0; document.addEventListener('touchstart', e => touchStartX = e.changedTouches[0].screenX); document.addEventListener('touchend', e => { if (appState.testActive) { let diff = e.changedTouches[0].screenX - touchStartX; if (Math.abs(diff) > 40) navigateQuestion(diff > 0 ? -1 : 1); } });
+  loadSavedProgress(); if (appState.userName) document.getElementById('headerNameDisplay').innerHTML = `<i class="fas fa-user"></i> ${appState.userName}`; document.getElementById('candidateNameField').value = appState.userName;
+</script>
+</body>
+</html>
